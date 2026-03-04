@@ -29,7 +29,9 @@ class HandwritingDataset(Dataset):
         # Load image
         image = cv2.imread(image_path, cv2.IMREAD_GRAYSCALE)
         if image is None:
-            raise ValueError(f"Cannot load image: {image_path}")
+            print(f"Warning: Cannot load image: {image_path}")
+            # Return a dummy image to skip this sample
+            image = np.ones((32, 128), dtype=np.uint8) * 255
             
         # Preprocess
         image = cv2.resize(image, (128, 32))

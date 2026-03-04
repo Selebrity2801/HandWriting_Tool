@@ -29,8 +29,10 @@ def train_epoch(model, dataloader, criterion, optimizer, device):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--train_csv', required=True)
-    parser.add_argument('--image_dir', help='Directory containing images (optional if full paths in CSV)')
+    parser.add_argument('--train_csv', '--train_labels', required=True, help='Path to training CSV file')
+    parser.add_argument('--image_dir', '--train_images', help='Directory containing training images')
+    parser.add_argument('--val_labels', help='Path to validation CSV file (optional)')
+    parser.add_argument('--val_images', help='Directory containing validation images (optional)')
     parser.add_argument('--batch_size', type=int, default=16)
     parser.add_argument('--epochs', type=int, default=20)
     parser.add_argument('--device', default='cuda')
@@ -41,9 +43,11 @@ def main():
     os.makedirs(args.save_dir, exist_ok=True)
     
     # Dataset
-    dataset = HandwritingDataset(args.train_csv, args.image_dir)
+    train_csv = args.train_csv
+    image_dir = args.image_dir
+    dataset = HandwritingDataset(train_csv, image_dir)
     dataloader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, 
-                          collate_fn=dataset.collate_fn, num_workers=2)
+                          collate_fn=dataset.collate_fn, num_workers=0)
     
     # Model
     vocab_size = len(dataset.charset) + 1  # +1 for blank
